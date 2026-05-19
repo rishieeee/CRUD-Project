@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Manage Users</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Auth Overlay -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="glass-card auth-card">
+            <div class="logo auth-logo">
+                <i class="ph ph-hexagon-fill"></i>
+                <h1>Nexus</h1>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form">
+                <div class="input-group">
+                    <input type="text" id="loginIdentifier" required placeholder=" ">
+                    <label for="loginIdentifier"><i class="ph ph-user"></i> Email or Phone</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" required placeholder=" ">
+                    <label for="loginPassword"><i class="ph ph-lock-key"></i> Password</label>
+                </div>
+                <button type="submit" class="btn btn-primary auth-submit">
+                    <span id="loginBtnText">Sign In</span>
+                    <i class="ph ph-sign-in"></i>
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="auth-form" style="display: none;">
+                <div class="input-group">
+                    <input type="text" id="signupFullName" required placeholder=" ">
+                    <label for="signupFullName"><i class="ph ph-identification-card"></i> Full Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="signupIdentifier" required placeholder=" ">
+                    <label for="signupIdentifier"><i class="ph ph-user"></i> Username / Phone</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="signupPassword" required placeholder=" ">
+                    <label for="signupPassword"><i class="ph ph-lock-key"></i> Password</label>
+                </div>
+
+                <!-- Email + Send OTP button -->
+                <div class="input-group otp-email-group">
+                    <input type="email" id="signupEmail" required placeholder=" ">
+                    <label for="signupEmail"><i class="ph ph-envelope-simple"></i> Email Address</label>
+                    <button type="button" id="sendOtpBtn" class="send-otp-btn" title="Send OTP to this email">
+                        <i class="ph ph-paper-plane-tilt"></i>
+                    </button>
+                </div>
+
+                <!-- OTP Input Row (hidden until OTP is sent) -->
+                <div id="otpRow" class="otp-row" style="display:none;">
+                    <div class="otp-boxes">
+                        <input type="text" id="otp0" class="otp-box" maxlength="1" inputmode="numeric" placeholder="·">
+                        <input type="text" id="otp1" class="otp-box" maxlength="1" inputmode="numeric" placeholder="·">
+                        <input type="text" id="otp2" class="otp-box" maxlength="1" inputmode="numeric" placeholder="·">
+                        <input type="text" id="otp3" class="otp-box" maxlength="1" inputmode="numeric" placeholder="·">
+                    </div>
+                    <div class="otp-timer" id="otpTimerDisplay">
+                        <i class="ph ph-clock-countdown"></i>
+                        <span id="otpTimerText">2:00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary auth-submit">
+                    <span id="signupBtnText">Create Account</span>
+                    <i class="ph ph-user-plus"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application Dashboard (Hidden by default until logged in) -->
+    <main id="appDashboard" class="dashboard" style="display: none;">
+        <header class="dashboard-header">
+            <div class="header-top">
+                <div class="logo">
+                    <i class="ph ph-hexagon-fill"></i>
+                    <h1>Nexus</h1>
+                </div>
+                <div class="header-user-info">
+                    <div class="user-greeting">
+                        <i class="ph ph-user-circle"></i>
+                        <span id="userGreeting">Welcome back!</span>
+                    </div>
+                    <button class="btn btn-secondary logout-btn" onclick="logout()">
+                        <i class="ph ph-sign-out"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+            </div>
+            <p id="dashboardSubtitle">User Management System</p>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Left Side: Form -->
+            <section class="glass-card form-section">
+                <div class="card-header">
+                    <h2><i class="ph ph-user-plus"></i> <span id="formTitle">Add New Contact</span></h2>
+                    <p>Enter contact details below to add or update records.</p>
+                </div>
+                
+                <form id="userForm" novalidate>
+                    <div class="input-group">
+                        <input type="text" id="name" name="name" required placeholder=" ">
+                        <label for="name"><i class="ph ph-user"></i> Full Name</label>
+                    </div>
+                    
+                    <div class="input-group">
+                        <input type="text" id="mobile" name="mobile" required placeholder=" ">
+                        <label for="mobile"><i class="ph ph-device-mobile"></i> Mobile Number</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="email" id="email" name="email" required placeholder=" ">
+                        <label for="email"><i class="ph ph-envelope-simple"></i> Email Address</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="address" name="address" required placeholder=" ">
+                        <label for="address"><i class="ph ph-map-pin"></i> Address</label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="btn btn-primary">
+                            <span>Add Contact</span>
+                            <i class="ph ph-arrow-right"></i>
+                        </button>
+                        <button type="button" id="cancelBtn" class="btn btn-secondary" style="display:none;">
+                            <span>Cancel</span>
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Side: Data Table -->
+            <section class="glass-card table-section">
+                <div class="card-header flex-header">
+                    <h2><i class="ph ph-users"></i> Directory</h2>
+                    <div class="stats-badge"><span id="userCount">0</span> Contacts</div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                             <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Contact Info</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTable">
+                            <!-- Rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Empty state placeholder -->
+                <div id="emptyState" class="empty-state" style="display:none;">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <p>No contacts found. Add one to get started.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="/static/script.js?v=6"></script>
+</body>
+</html>
